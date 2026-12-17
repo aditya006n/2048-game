@@ -1,0 +1,157 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8ef;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 450px;
+}
+
+header {
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 65px;
+    color: #776e65;
+}
+
+header p {
+    color: #776e65;
+    font-size: 16px;
+}
+
+.score-area {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.score-box {
+    flex: 1;
+    background: #bbada0;
+    color: white;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.score-box span {
+    display: block;
+    font-size: 12px;
+}
+
+.score-box strong {
+    font-size: 25px;
+}
+
+#restart {
+    background: #8f7a66;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+#restart:hover {
+    background: #776452;
+}
+
+#game-board {
+    background: #bbada0;
+    padding: 10px;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    aspect-ratio: 1;
+}
+
+.cell {
+    background: #cdc1b4;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: clamp(20px, 7vw, 35px);
+    font-weight: bold;
+    color: #776e65;
+}
+
+.cell[data-value="2"] {
+    background: #eee4da;
+}
+
+.cell[data-value="4"] {
+    background: #ede0c8;
+}
+
+.cell[data-value="8"] {
+    background: #f2b179;
+    color: white;
+}
+
+.cell[data-value="16"] {
+    background: #f59563;
+    color: white;
+}
+
+.cell[data-value="32"] {
+    background: #f67c5f;
+    color: white;
+}
+
+.cell[data-value="64"] {
+    background: #f65e3b;
+    color: white;
+}
+
+.cell[data-value="128"],
+.cell[data-value="256"],
+.cell[data-value="512"] {
+    background: #edcf72;
+    color: white;
+    font-size: clamp(17px, 6vw, 29px);
+}
+
+.cell[data-value="1024"],
+.cell[data-value="2048"] {
+    background: #edc53f;
+    color: white;
+    font-size: clamp(15px, 5vw, 25px);
+}
+
+.instructions {
+    margin-top: 20px;
+    color: #776e65;
+    line-height: 1.5;
+}
+
+#message {
+    margin-top: 12px;
+    font-weight: bold;
+    color: #776e65;
+}
+
+@media (max-width: 400px) {
+    #game-board {
+        gap: 6px;
+        padding: 7px;
+    }
+}

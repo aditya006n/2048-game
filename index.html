@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>2048 Game</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #faf8ef;
+            color: #776e65;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 340px;
+            margin-bottom: 16px;
+        }
+
+        button {
+            background: #8f7a66;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #776451;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, 75px);
+            gap: 10px;
+            background: #bbada0;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .cell {
+            width: 75px;
+            height: 75px;
+            background: #cdc1b4;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .n2 { background: #eee4da; }
+        .n4 { background: #ede0c8; }
+        .n8 { background: #f2b179; color: white; }
+        .n16 { background: #f59563; color: white; }
+        .n32 { background: #f67c5f; color: white; }
+        .n64 { background: #f65e3b; color: white; }
+
+        .n128, .n256, .n512, .n1024, .n2048 {
+            background: #edcf72;
+            color: white;
+        }
+
+        #status {
+            margin-top: 16px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>2048</h1>
+        <button onclick="newGame()">New Game</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div id="status">Starting game...</div>
+
+    <script>
+
+        // Display the game board
+        function renderBoard(board) {
+
+            const container = document.getElementById("board");
+
+            container.innerHTML = "";
+
+            board.forEach(row => {
+
+                row.forEach(val => {
+
+                    const div = document.createElement("div");
+
+                    div.className = "cell" + (val ? ` n${val}` : "");
+
+                    div.textContent = val === 0 ? "" : val;
+
+                    container.appendChild(div);
+
+                });
+
+            });
+        }
+
+
+        // Start a new game
+        async function newGame() {
+
+            try {
+
+                const res = await fetch("/api/new", {
+                    method: "POST"
+                });
+
+                if (!res.ok) {
+                    throw new Error("Could not start a new game");
+                }
+
+                const data = await res.json();
+
+                renderBoard(data.board);
+
+                document.getElementById("status").textContent =
+                    "Use Arrow Keys to Play";
+
+            } catch (error) {
+
+                document.getElementById("status").textContent =
+                    "Server connection error. Check Flask.";
+
+                console.error(error);
+
+            }
+        }
+
+
+        // Send movement to Python backend
+        async function sendMove(direction) {
+
+            try {
+
+                const res = await fetch("/api/move", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        direction: direction
+                    })
+
+                });
+
+                if (!res.ok) {
+                    throw new Error("Move request failed");
+                }
+
+                const data = await res.json();
+
+                renderBoard(data.board);
+
+                if (data.game_over) {
+
+                    document.getElementById("status").textContent =
+                        "Game Over! Start a new game.";
+
+                }
+
+            } catch (error) {
+
+                document.getElementById("status").textContent =
+                    "Could not connect to the Python server.";
+
+                console.error(error);
+
+            }
+        }
+
+
+        // Keyboard controls
+        document.addEventListener("keydown", function(e) {
+
+            const keyMap = {
+
+                ArrowLeft: "left",
+                ArrowRight: "right",
+                ArrowUp: "up",
+                ArrowDown: "down"
+
+            };
+
+            if (keyMap[e.key]) {
+
+                e.preventDefault();
+
+                sendMove(keyMap[e.key]);
+
+            }
+
+        });
+
+
+        // Start the game when the page loads
+        newGame();
+
+    </script>
+
+</body>
+</html>
